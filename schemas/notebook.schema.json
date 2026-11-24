@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/notebook.schema.json",
+  "title": "Notebook document",
+  "type": "object",
+  "required": ["nbformat", "nbformat_minor", "metadata", "cells"],
+  "properties": {
+    "nbformat": {
+      "const": 4
+    },
+    "nbformat_minor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cell"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "cellId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "cell": {
+      "type": "object",
+      "required": ["cell_type", "metadata", "source"],
+      "properties": {
+        "cell_type": {
+          "enum": ["code", "markdown", "raw"]
+        },
+        "id": {
+          "$ref": "#/$defs/cellId"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "attachments": {
+          "type": "object"
+        },
+        "execution_count": {
+          "type": ["integer", "null"]
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "cell_type": {
+                "const": "code"
+              }
+            }
+          },
+          "then": {
+            "required": ["execution_count", "outputs"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "cell_type": {
+                "enum": ["markdown", "raw"]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["execution_count"]
+                },
+                {
+                  "required": ["outputs"]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
