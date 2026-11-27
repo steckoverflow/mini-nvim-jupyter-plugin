@@ -56,6 +56,20 @@ function M.sync(editor_buffer)
 	return true
 end
 
+function M.save(editor_buffer)
+	local synced, sync_error = M.sync(editor_buffer)
+	if not synced then
+		return nil, sync_error
+	end
+	local facade_buffer = vim.b[editor_buffer].notebook_facade_buf
+	local saved, save_error = sessions.save(facade_buffer)
+	if not saved then
+		return nil, save_error
+	end
+	vim.bo[editor_buffer].modified = false
+	return true
+end
+
 function M.close(editor_buffer)
 	if not vim.api.nvim_buf_is_valid(editor_buffer) then
 		return true
@@ -137,6 +151,15 @@ function M.open(facade_buffer, line)
 				active.runtime.editor_buf = nil
 				active.runtime.editor_win = nil
 				active.runtime.editor_cell_id = nil
+			end
+		end,
+	})
+	vim.api.nvim_create_autocmd("BufWriteCmd", {
+		buffer = editor_buffer,
+		callback = function()
+			local saved, save_error = M.save(editor_buffer)
+			if not saved then
+				vim.notify(save_error or "Failed to save notebook", vim.log.levels.ERROR)
 			end
 		end,
 	})

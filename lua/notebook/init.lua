@@ -24,6 +24,16 @@ function M.setup()
 			end
 		end,
 	})
+	vim.api.nvim_create_autocmd("BufWriteCmd", {
+		group = group,
+		pattern = "*.ipynb",
+		callback = function(event)
+			local saved, save_error = sessions.save(event.buf)
+			if not saved then
+				vim.notify(save_error, vim.log.levels.ERROR)
+			end
+		end,
+	})
 	setup_done = true
 	return M
 end
