@@ -98,6 +98,7 @@ function M.open(facade_buffer, line)
 		end
 	end
 	local editor_buffer = vim.api.nvim_create_buf(false, true)
+	vim.api.nvim_buf_set_name(editor_buffer, ("%s::%s"):format(session.runtime.path, cell.id))
 	vim.b[editor_buffer].notebook_facade_buf = facade_buffer
 	vim.b[editor_buffer].notebook_cell_id = cell.id
 	vim.bo[editor_buffer].swapfile = false
