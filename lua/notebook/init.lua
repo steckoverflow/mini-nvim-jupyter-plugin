@@ -30,7 +30,7 @@ function M.setup()
 		callback = function(event)
 			local saved, save_error = sessions.save(event.buf)
 			if not saved then
-				vim.notify(save_error, vim.log.levels.ERROR)
+				vim.notify(save_error or "Failed to save notebook", vim.log.levels.ERROR)
 			end
 		end,
 	})
